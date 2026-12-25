@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0067c0" />
+  <title>10X 中文 Markdown 编辑器</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.png" type="image/png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="studio">
+    <!-- Top Header -->
+    <header class="header">
+      <div class="header-left">
+        <button id="imeModeBtn" class="ime-pill" title="点击或单按 Shift / Ctrl+Space 切换中英文输入">中 · 全拼</button>
+        <input id="docTitle" class="doc-title-input" type="text" value="未命名笔记.md" title="支持直接输入中文文件名" />
+        <select id="draftSelect" class="draft-select" title="切换本地保存的草稿"></select>
+        <button id="newDocBtn" class="btn" title="新建空白 Markdown 文档">+ 新建</button>
+        <button id="delDocBtn" class="btn btn-danger" title="删除当前草稿">删除</button>
+      </div>
+      <div class="header-right">
+        <input id="fileOpenInput" type="file" accept=".md,.markdown,.txt" style="display:none;" />
+        <button id="openMdBtn" class="btn" title="打开本机 .md 文件">📂 打开 .md</button>
+        <button id="downloadMdBtn" class="btn btn-primary" title="下载为 .md 文件 (Ctrl+S)">⬇ 下载 .md</button>
+        <button id="copyMdBtn" class="btn" title="复制 Markdown 原文">📋 复制源码</button>
+        <button id="vkBtn" class="btn" title="显示/隐藏触屏中文软键盘">⌨ 软键盘</button>
+        <button id="themeBtn" class="btn" title="切换深色/浅色模式">☾ 深色</button>
+      </div>
+    </header>
+
+    <!-- Formatting Toolbar -->
+    <div class="toolbar">
+      <div class="tb-group">
+        <button class="tb-btn" data-md="h1" title="一级标题">H1</button>
+        <button class="tb-btn" data-md="h2" title="二级标题">H2</button>
+        <button class="tb-btn" data-md="h3" title="三级标题">H3</button>
+        <span class="tb-sep"></span>
+        <button class="tb-btn" data-md="bold" title="加粗 (Ctrl+B)"><b>B</b></button>
+        <button class="tb-btn" data-md="italic" title="斜体 (Ctrl+I)"><i>I</i></button>
+        <button class="tb-btn" data-md="strike" title="删除线"><s>S</s></button>
+        <button class="tb-btn" data-md="code" title="行内代码">`代码`</button>
+        <button class="tb-btn" data-md="codeblock" title="代码块">```块</button>
+        <span class="tb-sep"></span>
+        <button class="tb-btn" data-md="quote" title="引用块">❝ 引用</button>
+        <button class="tb-btn" data-md="ul" title="无序列表">• 列表</button>
+        <button class="tb-btn" data-md="ol" title="有序列表">1. 编号</button>
+        <button class="tb-btn" data-md="task" title="待办清单">☑ 清单</button>
+        <button class="tb-btn" data-md="link" title="插入链接 (Ctrl+K)">🔗 链接</button>
+        <button class="tb-btn" data-md="hr" title="分割线">—</button>
+        <span class="tb-sep"></span>
+        <button id="openTableBtn" class="btn btn-table" title="可视化创建或编辑光标所在的 Markdown 表格">📊 表格工具</button>
+      </div>
+
+      <div class="tb-group">
+        <button class="tb-btn active" id="viewSplitBtn">分栏</button>
+        <button class="tb-btn" id="viewEditBtn">编辑</button>
+        <button class="tb-btn" id="viewPreviewBtn">预览</button>
+      </div>
+    </div>
+
+    <!-- Main Editor & Live Preview -->
+    <main id="workspace" class="workspace">
+      <section class="pane pane-editor">
+        <textarea id="mdEditor" data-markdown-aware="true" spellcheck="false"
+                  placeholder="直接输入拼音即可在光标处弹出中文候选词！&#10;&#10;• 单按 Shift 或 Ctrl+Space 切换中/英文&#10;• 空格 / 数字键 1-7 选词，-/= 翻页&#10;• 点击工具栏「📊 表格工具」可视化制作或修改 Markdown 表格&#10;• Ctrl+S 或右上角「⬇ 下载 .md」随时导出文件"></textarea>
+      </section>
+      <section class="pane pane-preview">
+        <article id="mdPreview" class="md-body"></article>
+      </section>
+    </main>
+
+    <!-- Optional Touch Virtual Keyboard -->
+    <div id="vkDrawer" class="vk-drawer"></div>
+
+    <!-- Status Bar -->
+    <footer class="statusbar">
+      <div id="imeStatusText">正在加载雾凇拼音离线词库...</div>
+      <div id="docStats">0 字 · 1 行 · 已自动保存</div>
+    </footer>
+  </div>
+
+  <!-- Visual Markdown Table Builder Modal -->
+  <div id="tableModalBackdrop" class="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Markdown 可视化表格工具">
+      <div class="modal-header">
+        <span id="tableModalTitle" class="modal-title">📊 可视化 Markdown 表格工具（所有单元格均支持直接拼音输入）</span>
+        <button id="closeTableModalBtn" class="btn">✕ 关闭</button>
+      </div>
+      <div class="modal-tools">
+        <button id="addRowBtn" class="btn">+ 加一行</button>
+        <button id="addColBtn" class="btn">+ 加一列</button>
+        <button id="delLastRowBtn" class="btn">- 删末行</button>
+        <button id="delLastColBtn" class="btn">- 删末列</button>
+        <button id="clearTableBtn" class="btn">清空内容</button>
+        <span style="font-size:12px;color:var(--muted);margin-left:auto;">提示：Tab 切换单元格 · 点列头可切换左/中/右对齐</span>
+      </div>
+      <div class="modal-body">
+        <div class="grid-wrap">
+          <table id="visualTableGrid" class="tbl-grid"></table>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">生成的 Markdown 表格源码预览：</div>
+          <pre id="tableMdPreview" class="tbl-md-preview"></pre>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="copyTableOnlyBtn" class="btn">📋 仅复制表格源码</button>
+        <div style="display:flex;gap:8px;">
+          <button id="cancelTableBtn" class="btn">取消</button>
+          <button id="applyTableBtn" class="btn btn-primary">✓ 插入到文档</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="lexicon.js"></script>
+  <script src="engine.js"></script>
+  <script src="ime-attach.js"></script>
+  <script src="markdown.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
